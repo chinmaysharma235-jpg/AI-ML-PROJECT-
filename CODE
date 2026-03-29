@@ -1,0 +1,51 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def calculate_harmonics(y_values, n_harmonics=3):
+    """
+    Performs Numerical Harmonic Analysis on a set of discrete values.
+    Assumes intervals are equidistant over a period of 2π.
+    """
+    N = len(y_values)
+    # Convert index to x values (0 to 2π)
+    x = np.linspace(0, 2 * np.pi, N, endpoint=False)
+    
+    # Calculate a0 (Mean value)
+    a0 = 2 * np.sum(y_values) / N
+    
+    harmonics = []
+    reconstructed_y = np.full(N, a0 / 2)
+    
+    print(f"--- Analysis Results ---")
+    print(f"Mean Value (a0/2): {a0/2:.4f}")
+
+    for n in range(1, n_harmonics + 1):
+        # Formulas from your Fourier Series coursework:
+        an = 2 * np.sum(y_values * np.cos(n * x)) / N
+        bn = 2 * np.sum(y_values * np.sin(n * x)) / N
+        
+        harmonics.append((an, bn))
+        print(f"Harmonic {n}: an = {an:.4f}, bn = {bn:.4f}")
+        
+        # Build reconstructed signal
+        reconstructed_y += an * np.cos(n * x) + bn * np.sin(n * x)
+        
+    return x, reconstructed_y
+
+# Sample Data: Replace these with real sensor values or your assignment data
+# Example: Noise signal observed at 12 equidistant points
+sample_y = np.array([2.3, 3.1, 4.5, 5.2, 4.8, 3.6, 2.1, 1.2, 0.5, 0.8, 1.5, 2.0])
+
+# Run Analysis
+x_vals, reconstructed = calculate_harmonics(sample_y)
+
+# Visualization
+plt.figure(figsize=(10, 5))
+plt.plot(np.degrees(x_vals), sample_y, 'ro', label='Original Discrete Data')
+plt.plot(np.degrees(x_vals), reconstructed, 'b-', label='Reconstructed Signal (3 Harmonics)')
+plt.title("Harmonic Analysis: Noise Signal Reconstruction")
+plt.xlabel("Degrees (°)")
+plt.ylabel("Amplitude")
+plt.legend()
+plt.grid(True)
+plt.show()
